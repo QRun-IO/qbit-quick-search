@@ -395,7 +395,8 @@ class QuickSearchQBitProducerTest
          .withOpensearchHost("localhost")
          .withOpensearchPort(9200)
          .withOpensearchIndexName("test-quick-search")
-         .withUseSsl(false);
+         .withUseSsl(false)
+         .withSearchableEntityClasses(List.of(NonAnnotatedClass.class));
    }
 
 
