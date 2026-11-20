@@ -87,6 +87,9 @@ public class QuickSearchDiagnosticEvent extends QRecordEntity
    @QField()
    private Instant createDate;
 
+   @QField()
+   private Instant modifyDate;
+
 
 
    /*******************************************************************************
@@ -506,6 +509,37 @@ public class QuickSearchDiagnosticEvent extends QRecordEntity
    public QuickSearchDiagnosticEvent withCreateDate(Instant createDate)
    {
       this.createDate = createDate;
+      return (this);
+   }
+
+
+
+   /*******************************************************************************
+    ** Getter for modifyDate
+    *******************************************************************************/
+   public Instant getModifyDate()
+   {
+      return (this.modifyDate);
+   }
+
+
+
+   /*******************************************************************************
+    ** Setter for modifyDate
+    *******************************************************************************/
+   public void setModifyDate(Instant modifyDate)
+   {
+      this.modifyDate = modifyDate;
+   }
+
+
+
+   /*******************************************************************************
+    ** Fluent setter for modifyDate
+    *******************************************************************************/
+   public QuickSearchDiagnosticEvent withModifyDate(Instant modifyDate)
+   {
+      this.modifyDate = modifyDate;
       return (this);
    }
 

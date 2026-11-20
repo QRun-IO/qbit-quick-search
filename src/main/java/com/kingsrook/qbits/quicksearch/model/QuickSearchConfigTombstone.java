@@ -45,6 +45,9 @@ public class QuickSearchConfigTombstone extends QRecordEntity
    @QField()
    private Instant createDate;
 
+   @QField()
+   private Instant modifyDate;
+
 
    /*******************************************************************************
     ** Getter for id
@@ -222,6 +225,37 @@ public class QuickSearchConfigTombstone extends QRecordEntity
    public QuickSearchConfigTombstone withCreateDate(Instant createDate)
    {
       this.createDate = createDate;
+      return (this);
+   }
+
+
+
+   /*******************************************************************************
+    ** Getter for modifyDate
+    *******************************************************************************/
+   public Instant getModifyDate()
+   {
+      return (this.modifyDate);
+   }
+
+
+
+   /*******************************************************************************
+    ** Setter for modifyDate
+    *******************************************************************************/
+   public void setModifyDate(Instant modifyDate)
+   {
+      this.modifyDate = modifyDate;
+   }
+
+
+
+   /*******************************************************************************
+    ** Fluent setter for modifyDate
+    *******************************************************************************/
+   public QuickSearchConfigTombstone withModifyDate(Instant modifyDate)
+   {
+      this.modifyDate = modifyDate;
       return (this);
    }
 }
