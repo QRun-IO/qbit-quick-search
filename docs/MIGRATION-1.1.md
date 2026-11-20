@@ -238,3 +238,33 @@ The qbit now sets bundle help (`help/quick-search.yaml`) on the Quick Search Adm
 2. Grant `quick_search_index_field`, `quick_search_settings` and `quick_search_config_tombstone` permissions (read, and edit where admins should change them) next to the existing Quick Search grants.
 3. Upgrade and start. The Search Diagnostics widget should not say the searchable tables come from code, and shows the first priming's summary.
 4. Optionally move code-declared search config into the records and delete the annotations: the rows stay and are now the owner's.
+
+## Standard dates on every table (after 1.1.0-RC.16)
+
+Every `quick_search_*` table now has a `createDate` and a `modifyDate`: `DATE_TIME`, not editable, set by QQQ's `CREATE_DATE` and `MODIFY_DATE` behaviors. The QBit writes all of its tables with QQQ's own insert and update actions (no raw SQL), so the behaviors set them on every write; nothing else about the tables, the index documents or how a document is identified in the index changes.
+
+- `quick_search_config_tombstone`, `quick_search_diagnostic_event` and `quick_search_validation_run` gain `modifyDate` (they had `createDate` only). For the tombstone and the two logs it equals `createDate` and never moves, since the QBit only inserts and deletes their rows.
+- The other five tables already declared both fields, but without the behaviors, so the QBit never filled them. They are filled now. On `quick_search_index_run`, `modifyDate` stays the full reindex heartbeat (the heartbeat writes it explicitly); any other update of a run row, such as completing it, now moves it too, which only makes the run look more recently alive.
+- The Search Diagnostics "last error" time reads `quick_search_index.modifyDate`, which now moves with every update of the row (including document counts), so it is the time of the last update of an index that has an error message, not strictly of the error.
+
+### DDL (run before deploying)
+
+A host that wrote its own DDL must have the columns before this release starts, because the QBit now writes them. Run `HOST-DDL-postgresql.sql`'s equivalent, one block per table (safe to run while the previous release is running, and safe to repeat):
+
+```sql
+-- repeat for quick_search_index, quick_search_index_field, quick_search_index_run, quick_search_failed_event,
+-- quick_search_settings, quick_search_config_tombstone, quick_search_diagnostic_event, quick_search_validation_run
+DO $$
+BEGIN
+   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'quick_search_config_tombstone' AND column_name = 'create_date') THEN
+      ALTER TABLE quick_search_config_tombstone ADD COLUMN create_date TIMESTAMP WITHOUT TIME ZONE DEFAULT now();
+   END IF;
+   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = current_schema() AND table_name = 'quick_search_config_tombstone' AND column_name = 'modify_date') THEN
+      ALTER TABLE quick_search_config_tombstone ADD COLUMN modify_date TIMESTAMP WITHOUT TIME ZONE DEFAULT now();
+      UPDATE quick_search_config_tombstone SET modify_date = create_date WHERE create_date IS NOT NULL;
+   END IF;
+END
+$$;
+```
+
+The columns are nullable with a default of `now()`, which PostgreSQL 11 and later adds without rewriting the table (the previous release, which does not write them, gets the current time from the default). Existing rows take their own creation time where the table has one (`create_date` for the new `modify_date`; `start_time` for a newly added `create_date` on `quick_search_index_run` and `quick_search_validation_run`), otherwise the time of the migration. The one-time `UPDATE` touches every row, so on a very large log table run it in id ranges. Names are the snake_case a host gets when it derives backend names from field names; without that, the columns are `"createDate"` and `"modifyDate"`. MySQL: `DATETIME DEFAULT CURRENT_TIMESTAMP`, and drop the `DO` wrapper. No setting, customizer or deployment order is needed beyond running the DDL first.

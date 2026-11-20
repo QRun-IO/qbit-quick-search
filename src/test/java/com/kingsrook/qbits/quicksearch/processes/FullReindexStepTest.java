@@ -989,7 +989,10 @@ class FullReindexStepTest extends BaseQuickSearchTest
          }
       };
 
-      Instant before = Instant.now();
+      //////////////////////////////////////////////////////////////////////////////////////
+      // the MODIFY_DATE behavior stamps modifyDate to the millisecond, so compare at that //
+      //////////////////////////////////////////////////////////////////////////////////////
+      Instant before = Instant.now().truncatedTo(ChronoUnit.MILLIS);
       step.indexAllRecords(mockClient, QuickSearchQBitContext.getTableConfig(TEST_ENTITY_TABLE), List.of(), PHYSICAL_INDEX,
          new QuickSearchIndexRun().withId(runId).withRunType(FullReindexStep.RUN_TYPE));
 
