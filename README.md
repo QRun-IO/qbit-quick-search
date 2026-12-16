@@ -380,7 +380,7 @@ Quick Search UI API routes to preserve. Core source is unchanged.
   come from the latest saved `IndexValidator` report, with `countsCheckedAt`. Without
   matching validation, only the last indexing run's document count is available and
   its observation time is unknown. These are **saved counts, not live counts**. A
-  missing source count must not be displayed as zero or “in sync.”
+  missing source count must not be displayed as zero or ï¿½in sync.ï¿½
 - `pending` includes `PENDING` and `AWAITING_REINDEX` failed events; `exhausted` counts
   failed events that gave up. At most 1000 backlog rows are read; `backlogTruncated`
   makes both counts lower bounds. `tablesTruncated` indicates incomplete index rows.
@@ -478,3 +478,11 @@ the host bundle. Keep the bundle's literal version aligned with the POM revision
 `QuickSearchTablesGuardrailTest.helpBundleIsComplete` uses `HelpBundleAssertions`
 to check owned objects, non-trivial fields, summary length and live references.
 The same test class checks registration without the help subsystem.
+
+## Externally managed catalogs
+
+A host can dedicate a separate alias to an application that publishes its own table metadata. Use fresh `QuickSearchQBitConfig` settings with record security enabled and no static tables. Reserve the settings with `openCatalog(sourceQBitName, alongsideHost)`. Call `produceHost` with fresh host settings for each graph when running alongside a host without its own stable runtime. Call `contribute` on the graph before validation. The existing host suggestions endpoint and core search cover both aliases. Standard administrative operations remain on the host alias.
+
+The publisher validates the projection against its own permissions, holds a single writer lock across servers, checks persistent alias ownership and reads only selected fields. Call `prepare` with those tables and a graph for the revision. Use its target with one writer, discard only an unswapped build on failure, activate after the catalog commits, and go offline on failure. Close the catalog when stopping the application. Never grant an index identity access to other aliases.
+
+For a compile-only dependency, build `./mvnw -f extension-api/pom.xml clean install` with the same revision and QQQ version as the provider. The artifact `qbit-quick-search-extension-api` compiles just the public catalog contract using QQQ core. Use Maven scope `provided` in clients. The runtime `qbit-quick-search` jar already contains these classes. Only put the runtime jar and its dependencies on the application's classpath.

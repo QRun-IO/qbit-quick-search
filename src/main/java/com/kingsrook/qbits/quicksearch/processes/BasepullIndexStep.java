@@ -414,7 +414,9 @@ public class BasepullIndexStep extends AbstractIndexingStep
          if(timestampField != null && index.getLastBasepullTime() != null)
          {
             int     overlap = config.getBasepullOverlapSeconds() == null ? 0 : config.getBasepullOverlapSeconds();
-            Instant since   = index.getLastBasepullTime().minusSeconds(overlap);
+            // QQQ timestamps may be stored at millisecond resolution. Reading
+            // that entire tick avoids losing a concurrent rounded-down write.
+            Instant since = index.getLastBasepullTime().minusSeconds(overlap).truncatedTo(ChronoUnit.MILLIS);
             criteria.add(new QFilterCriteria(timestampField, QCriteriaOperator.GREATER_THAN_OR_EQUALS, since));
          }
 
