@@ -194,10 +194,12 @@ public class QuickSearchDiagnosticsOperations
          {
             OpenSearchDocument source = hit.source();
             boolean filterFields = QuickSearchFieldRules.requiresFieldFiltering(tableName);
-            if(source != null)
+            if(source == null || !tableName.equals(source.getSourceTable()) || source.getRecordId() == null
+               || !OpenSearchDocument.buildDocumentId(tableName, source.getRecordId()).equals(hit.id()))
             {
-               source = IndexingUtils.filterResult(source, tableConfigs.stream().filter(c -> tableName.equals(c.getTableName())).findFirst().orElse(null));
+               throw (new QException("Quick Search returned an inconsistent document identity."));
             }
+            source = IndexingUtils.filterResult(source, tableConfigs.stream().filter(c -> tableName.equals(c.getTableName())).findFirst().orElse(null));
             if(filterFields && source == null)
             {
                continue;

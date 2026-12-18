@@ -10,6 +10,14 @@ Annotate entity classes or declare tables in config, point the QBit at an OpenSe
 
 Requires QQQ 4.1 (the QBit uses 4.1's record-change listeners, after-commit callbacks and runtime services). Serving core search (`POST /qqq/v1/search`, below) needs QQQ 4.1.0-RC.2 or later, the first release that carries the record-search provider SPI. The record developer panel (below) needs QQQ 4.1.0-RC.4 or later, which carries the developer panel contract; the current build requires QQQ 4.1.0-RC.7 for help bundles.
 
+**Tier** Product. This project targets the [KofTwentyTwo standards](https://git.kof22.com/KofTwentyTwo/standards/src/commit/9816209d92bb63da8b9916d691374a47e02d5d4f) at revision `9816209d`. Adoption is in progress. See [Security](SECURITY.md) and [Contributing](CONTRIBUTING.md).
+
+## Use search from an application
+
+Follow [Getting started](#getting-started) to configure OpenSearch, the backend and the tables allowed into the index. Register the record search provider to enable `POST /qqq/v1/search`. In the application's global search, enter a unique reference from an indexed record. Open the result and repeat the check as a user without permission to read that record.
+
+When Studio supplies dynamic metadata, the host must connect its published tables to the search configuration. Verify both initial indexing and removal after access changes. A search with no matches cannot establish which tables the current user can open.
+
 ## What it does
 
 | Capability | How |
@@ -485,4 +493,6 @@ A host can dedicate a separate alias to an application that publishes its own ta
 
 The publisher validates the projection against its own permissions, holds a single writer lock across servers, checks persistent alias ownership and reads only selected fields. Call `prepare` with those tables and a graph for the revision. Use its target with one writer, discard only an unswapped build on failure, activate after the catalog commits, and go offline on failure. Close the catalog when stopping the application. Never grant an index identity access to other aliases.
 
-For a compile-only dependency, build `./mvnw -f extension-api/pom.xml clean install` with the same revision and QQQ version as the provider. The artifact `qbit-quick-search-extension-api` compiles just the public catalog contract using QQQ core. Use Maven scope `provided` in clients. The runtime `qbit-quick-search` jar already contains these classes. Only put the runtime jar and its dependencies on the application's classpath.
+Run `./mvnw clean install` at the repository root to build both artifacts with one revision. The runtime jar is in `base/target`. The compile-only jar is in `extension-api/target`. Both use the same Java sources for the public catalog contract. The OpenAPI file stays at its published path.
+
+Applications that use Quick Search directly depend on `com.kingsrook.qbits:qbit-quick-search`. An adapter that needs only the public contract can declare `com.kingsrook.qbits:qbit-quick-search-extension-api` at the same version with Maven scope `provided`. At runtime use the implementation jar and its dependencies. It already includes the contract classes.

@@ -15,7 +15,7 @@
   ~ limitations under the License.
   -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project child.project.url.inherit.append.path="false" xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
    <properties>
       <qbit.guardrails.enforce>true</qbit.guardrails.enforce>
@@ -36,13 +36,18 @@
    </parent>
 
    <groupId>com.kingsrook.qbits</groupId>
-   <artifactId>qbit-quick-search</artifactId>
+   <artifactId>qbit-quick-search-reactor</artifactId>
    <version>${revision}</version>
-   <packaging>jar</packaging>
+   <packaging>pom</packaging>
 
-   <name>QBit Quick Search</name>
+   <modules>
+      <module>extension-api</module>
+      <module>base</module>
+   </modules>
+
+   <name>QBit Quick Search reactor</name>
    <description>QBit providing global search across QQQ applications via OpenSearch</description>
-   <url>https://github.com/QRun-IO/qbit-quick-search</url>
+   <url>https://git.kof22.com/QRun-IO/qbit-quick-search</url>
 
    <modelVersion>4.0.0</modelVersion>
 
@@ -64,206 +69,37 @@
       </developer>
    </developers>
 
-   <scm>
-      <connection>scm:git:git://github.com/QRun-IO/qbit-quick-search.git</connection>
-      <developerConnection>scm:git:ssh://github.com:QRun-IO/qbit-quick-search.git</developerConnection>
-      <url>https://github.com/QRun-IO/qbit-quick-search</url>
+   <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
+      <connection>scm:git:https://git.kof22.com/QRun-IO/qbit-quick-search.git</connection>
+      <developerConnection>scm:git:ssh://git@git.kof22.com:22/QRun-IO/qbit-quick-search.git</developerConnection>
+      <url>https://git.kof22.com/QRun-IO/qbit-quick-search</url>
       <tag>HEAD</tag>
    </scm>
 
-   <dependencies>
-      <dependency>
-         <groupId>com.kingsrook.qqq</groupId>
-         <artifactId>qqq-middleware-javalin</artifactId>
-      </dependency>
-
-      <dependency>
-         <groupId>com.kingsrook.qqq</groupId>
-         <artifactId>qqq-backend-core</artifactId>
-      </dependency>
-
-      <dependency>
-         <groupId>org.opensearch.client</groupId>
-         <artifactId>opensearch-java</artifactId>
-         <version>${opensearch.version}</version>
-      </dependency>
-
-      <!-- httpclient5 and jackson versions are managed by the qqq BOM, so they -->
-      <!-- stay binary-compatible with the httpcore5 and jackson it brings.       -->
-      <dependency>
-         <groupId>org.apache.httpcomponents.client5</groupId>
-         <artifactId>httpclient5</artifactId>
-      </dependency>
-
-      <dependency>
-         <groupId>com.fasterxml.jackson.datatype</groupId>
-         <artifactId>jackson-datatype-jsr310</artifactId>
-      </dependency>
-
-      <!-- Only needed for authMode AWS_SIGV4 (Amazon OpenSearch Service with IAM). -->
-      <!-- Optional: hosts that use it declare them; the core modules already come  -->
-      <!-- through qqq-backend-core at the same version.                            -->
-      <dependency>
-         <groupId>software.amazon.awssdk</groupId>
-         <artifactId>apache-client</artifactId>
-         <version>${aws.sdk.version}</version>
-         <optional>true</optional>
-      </dependency>
-      <dependency>
-         <groupId>software.amazon.awssdk</groupId>
-         <artifactId>sts</artifactId>
-         <version>${aws.sdk.version}</version>
-         <optional>true</optional>
-      </dependency>
-
-      <dependency>
-         <groupId>com.kingsrook.qqq</groupId>
-         <artifactId>qqq-backend-module-rdbms</artifactId>
-         <scope>test</scope>
-      </dependency>
-
-      <dependency>
-         <groupId>com.h2database</groupId>
-         <artifactId>h2</artifactId>
-         <version>2.2.220</version>
-         <scope>test</scope>
-      </dependency>
-
-      <dependency>
-         <groupId>org.junit.jupiter</groupId>
-         <artifactId>junit-jupiter</artifactId>
-         <scope>test</scope>
-      </dependency>
-
-      <dependency>
-         <groupId>org.assertj</groupId>
-         <artifactId>assertj-core</artifactId>
-         <version>3.27.7</version>
-         <scope>test</scope>
-      </dependency>
-
-      <dependency>
-         <groupId>org.mockito</groupId>
-         <artifactId>mockito-core</artifactId>
-         <version>5.8.0</version>
-         <scope>test</scope>
-      </dependency>
-
-      <!-- Testcontainers for integration testing with OpenSearch -->
-      <dependency>
-         <groupId>org.testcontainers</groupId>
-         <artifactId>testcontainers</artifactId>
-         <version>1.21.4</version>
-         <scope>test</scope>
-      </dependency>
-      <dependency>
-         <groupId>org.testcontainers</groupId>
-         <artifactId>junit-jupiter</artifactId>
-         <version>1.21.4</version>
-         <scope>test</scope>
-      </dependency>
-   </dependencies>
-
    <build>
-      <resources>
-         <resource>
-            <directory>src/main/resources</directory>
-            <filtering>true</filtering>
-            <includes>
-               <include>help/*.yaml</include>
-               <include>quick-search.properties</include>
-            </includes>
-         </resource>
-         <resource>
-            <directory>src/main/resources</directory>
-            <filtering>false</filtering>
-            <excludes>
-               <exclude>help/*.yaml</exclude>
-               <exclude>quick-search.properties</exclude>
-            </excludes>
-         </resource>
-      </resources>
       <plugins>
          <plugin>
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-surefire-plugin</artifactId>
+            <!-- Downstream builds need a concrete version without the reactor's revision property. -->
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>flatten-maven-plugin</artifactId>
+            <version>1.7.3</version>
             <configuration>
-               <!-- Exclude integration tests from unit test run -->
-               <excludes>
-                  <exclude>**/*IntegrationTest.java</exclude>
-                  <exclude>**/*IT.java</exclude>
-               </excludes>
-            </configuration>
-         </plugin>
-         <plugin>
-            <!-- Run integration tests with failsafe -->
-            <groupId>org.apache.maven.plugins</groupId>
-            <artifactId>maven-failsafe-plugin</artifactId>
-            <version>3.1.2</version>
-            <configuration>
-               <systemPropertyVariables>
-                  <opensearch.test.image>${opensearch.test.image}</opensearch.test.image>
-               </systemPropertyVariables>
-               <includes>
-                  <include>**/*IntegrationTest.java</include>
-                  <include>**/*IT.java</include>
-               </includes>
+               <updatePomFile>true</updatePomFile>
+               <flattenMode>ossrh</flattenMode>
             </configuration>
             <executions>
                <execution>
-                  <goals>
-                     <goal>integration-test</goal>
-                     <goal>verify</goal>
-                  </goals>
-               </execution>
-            </executions>
-         </plugin>
-         <plugin>
-            <groupId>org.jacoco</groupId>
-            <artifactId>jacoco-maven-plugin</artifactId>
-            <version>${jacoco.version}</version>
-            <executions>
-               <execution>
-                  <id>prepare-agent</id>
-                  <goals>
-                     <goal>prepare-agent</goal>
-                  </goals>
+                  <id>flatten</id>
+                  <phase>process-resources</phase>
+                  <goals><goal>flatten</goal></goals>
                </execution>
                <execution>
-                  <id>report</id>
-                  <phase>verify</phase>
-                  <goals>
-                     <goal>report</goal>
-                  </goals>
-               </execution>
-               <execution>
-                  <id>check</id>
-                  <goals>
-                     <goal>check</goal>
-                  </goals>
-                  <configuration>
-                     <rules>
-                        <rule>
-                           <element>BUNDLE</element>
-                           <limits>
-                              <limit>
-                                 <counter>INSTRUCTION</counter>
-                                 <value>COVEREDRATIO</value>
-                                 <minimum>0.70</minimum>
-                              </limit>
-                              <limit>
-                                 <counter>CLASS</counter>
-                                 <value>COVEREDRATIO</value>
-                                 <minimum>0.90</minimum>
-                              </limit>
-                           </limits>
-                        </rule>
-                     </rules>
-                  </configuration>
+                  <id>flatten.clean</id>
+                  <phase>clean</phase>
+                  <goals><goal>clean</goal></goals>
                </execution>
             </executions>
          </plugin>
       </plugins>
    </build>
-
 </project>

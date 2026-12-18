@@ -25,6 +25,8 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import com.fasterxml.jackson.core.JsonParser;
+import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
@@ -74,7 +76,9 @@ import com.kingsrook.qbits.quicksearch.processes.IndexingUtils;
  *******************************************************************************/
 public class SearchPlayground
 {
-   private static final ObjectMapper MAPPER = new ObjectMapper();
+   private static final ObjectMapper MAPPER = new ObjectMapper()
+      .enable(JsonParser.Feature.STRICT_DUPLICATE_DETECTION)
+      .enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
 
 
 
@@ -314,7 +318,7 @@ public class SearchPlayground
 
          List<ProbeHit> visible = probe.hits().stream().filter(h -> readable.contains(h.recordId())).toList();
          int            hidden  = probe.hits().size() - visible.size();
-         SearchProbe redacted = new SearchProbe(probe.tableName(), probe.requestJson(), redactResponse(probe.responseJson(), readable),
+         SearchProbe redacted = new SearchProbe(probe.tableName(), probe.requestJson(), redactResponse(probe.responseJson(), tableName, readable),
             probe.tookMillis(), probe.wallMillis(), hidden == 0 ? probe.totalHits() : null, probe.totalIsLowerBound(), visible);
          return (new TableProbe(tableName, redacted, readable, shownIds, hidden, null));
       }
@@ -362,24 +366,27 @@ public class SearchPlayground
     ** when any was removed the total and max score are redacted too, so the
     ** response reveals nothing about records the user cannot read.
     *******************************************************************************/
-   static String redactResponse(String responseJson, Set<String> readableIds)
+   static String redactResponse(String responseJson, String tableName, Set<String> readableIds)
    {
       try
       {
          JsonNode root    = MAPPER.readTree(responseJson);
          JsonNode hitList = root.path("hits").path("hits");
-         int      removed = 0;
-         if(hitList.isArray())
+         if(!(hitList instanceof ArrayNode array))
          {
-            ArrayNode array = (ArrayNode) hitList;
-            for(int i = array.size() - 1; i >= 0; i--)
+            return ("{}");
+         }
+         int removed = 0;
+         for(int i = array.size() - 1; i >= 0; i--)
+         {
+            JsonNode hit      = array.get(i);
+            JsonNode source   = hit.path("_source");
+            String   recordId = source.path("recordId").textValue();
+            if(recordId == null || !readableIds.contains(recordId) || !tableName.equals(source.path("sourceTable").textValue())
+               || !OpenSearchDocument.buildDocumentId(tableName, recordId).equals(hit.path("_id").textValue()))
             {
-               String recordId = array.get(i).path("_source").path("recordId").asText(null);
-               if(recordId == null || !readableIds.contains(recordId))
-               {
-                  array.remove(i);
-                  removed++;
-               }
+               array.remove(i);
+               removed++;
             }
          }
          if(removed > 0 && root.path("hits") instanceof ObjectNode hits)

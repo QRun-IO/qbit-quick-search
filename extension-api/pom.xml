@@ -2,20 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0">
    <modelVersion>4.0.0</modelVersion>
    <parent>
-      <groupId>com.kingsrook</groupId>
-      <artifactId>qbit-build-parent</artifactId>
-      <version>2.3.0-RC.1</version>
-      <relativePath/>
+      <groupId>com.kingsrook.qbits</groupId>
+      <artifactId>qbit-quick-search-reactor</artifactId>
+      <version>${revision}</version>
    </parent>
-   <groupId>com.kingsrook.qbits</groupId>
    <artifactId>qbit-quick-search-extension-api</artifactId>
-   <version>${revision}</version>
    <name>Quick Search catalog extension API</name>
    <description>Compile-only API for catalog providers. Quick Search supplies these types at runtime.</description>
    <properties>
-      <revision>1.1.0-studio-SNAPSHOT</revision>
-      <qbit.guardrails.enforce>true</qbit.guardrails.enforce>
-      <qbit.guardrails.strictUiApiRoutes>true</qbit.guardrails.strictUiApiRoutes>
       <qbit.noticesDirectory>${project.basedir}/..</qbit.noticesDirectory>
    </properties>
    <dependencies>
