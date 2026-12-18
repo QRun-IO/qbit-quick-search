@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -21,6 +26,19 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitProducer;
+import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.QuickSearchStartupMode;
+import com.kingsrook.qbits.quicksearch.SearchableFieldConfig;
+import com.kingsrook.qbits.quicksearch.actions.QuickSearchRecordSearchProvider;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.SearchPlaygroundStep;
 import com.kingsrook.qqq.backend.core.actions.processes.RunProcessAction;
 import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
 import com.kingsrook.qqq.backend.core.actions.tables.QueryAction;
@@ -49,19 +67,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryRecordStore;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitProducer;
-import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
-import com.kingsrook.qbits.quicksearch.QuickSearchStartupMode;
-import com.kingsrook.qbits.quicksearch.SearchableFieldConfig;
-import com.kingsrook.qbits.quicksearch.actions.QuickSearchRecordSearchProvider;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.SearchPlaygroundStep;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -172,6 +177,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Enforce the rate limit over a sliding minute.
+    ******************************************************************************/
    @Test
    void testRateLimiter_slidingMinute()
    {
@@ -191,6 +199,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Escape markup while preserving highlights.
+    ******************************************************************************/
    @Test
    void testHtml_escapesAndKeepsHighlights()
    {
@@ -206,6 +217,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Parse inspection targets and table lists.
+    ******************************************************************************/
    @Test
    void testTargetParseAndTableLists()
    {
@@ -221,6 +235,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Hide hits the viewer cannot read.
+    ******************************************************************************/
    @Test
    void testRedactResponse_hidesUnreadableHits()
    {
@@ -274,6 +291,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Record diagnostics as the system user within the volume limit.
+    ******************************************************************************/
    @Test
    void testRecorder_writesEventsAsSystemAndCapsVolume() throws QException
    {
@@ -298,6 +318,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Allow recording when the diagnostics table is absent.
+    ******************************************************************************/
    @Test
    void testRecorder_noTableIsANoOp()
    {
@@ -310,6 +333,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Record a refused request when the rate limit is hit.
+    ******************************************************************************/
    @Test
    void testRateLimit_refusesAndRecords() throws QException
    {
@@ -373,6 +399,9 @@ class DiagnosticsOfflineTest
 
 
 
+   /*******************************************************************************
+    ** Redact search terms from diagnostic output.
+    ******************************************************************************/
    @Test
    void testRedactTerm()
    {

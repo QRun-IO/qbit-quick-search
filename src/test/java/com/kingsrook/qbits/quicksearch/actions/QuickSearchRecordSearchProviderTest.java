@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,6 +28,13 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
+import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient;
+import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient.RecordSearchHit;
+import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient.RecordSearchTableHits;
 import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
 import com.kingsrook.qqq.backend.core.actions.tables.RecordSearchAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
@@ -43,13 +55,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 import com.kingsrook.qqq.backend.core.model.metadata.qbits.QBitMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
-import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
-import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
-import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient;
-import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient.RecordSearchHit;
-import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient.RecordSearchTableHits;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -174,6 +179,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Claim only indexed and enabled tables.
+    ******************************************************************************/
    @Test
    void testClaimsTable_indexedEnabledTablesOnly()
    {
@@ -186,6 +194,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Ignore a disabled table.
+    ******************************************************************************/
    @Test
    void testClaimsTable_disabledTable_notClaimed() throws QException
    {
@@ -199,6 +210,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Decline requests when disabled, backing off or missing a runtime.
+    ******************************************************************************/
    @Test
    void testClaimsTable_serveCoreRecordSearchOff_orBackingOff_orNoRuntime()
    {
@@ -220,6 +234,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Preserve result order and apply the limit per table.
+    ******************************************************************************/
    @Test
    void testSearch_mapsIdsPerTableInOrder_andCapsIdsPerTable() throws QException
    {
@@ -250,6 +267,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Avoid OpenSearch calls for short terms and empty table sets.
+    ******************************************************************************/
    @Test
    void testSearch_shortTermOrNoIndexedTables_returnsEmptyWithoutOpenSearch() throws QException
    {
@@ -261,6 +281,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Back off after a client error.
+    ******************************************************************************/
    @Test
    void testSearch_clientFailure_throwsAndBacksOff() throws QException
    {
@@ -273,6 +296,9 @@ class QuickSearchRecordSearchProviderTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Wrap unchecked client failures in a QException.
+    ******************************************************************************/
    @Test
    void testSearch_uncheckedClientFailure_wrappedAsQException() throws QException
    {

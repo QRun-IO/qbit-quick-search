@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -24,12 +29,20 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
+import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
+import com.kingsrook.qbits.quicksearch.opensearch.BulkIndexResult;
+import com.kingsrook.qbits.quicksearch.opensearch.OpenSearchDocument;
+import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient;
 import com.kingsrook.qqq.backend.core.actions.tables.DeleteAction;
 import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
 import com.kingsrook.qqq.backend.core.actions.tables.QueryAction;
 import com.kingsrook.qqq.backend.core.actions.tables.UpdateAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
-import com.kingsrook.qqq.backend.core.model.audits.AuditsMetaDataProvider;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.logging.QCollectingLogger;
 import com.kingsrook.qqq.backend.core.logging.QLogger;
@@ -40,19 +53,11 @@ import com.kingsrook.qqq.backend.core.model.actions.tables.insert.InsertInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QQueryFilter;
 import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.update.UpdateInput;
+import com.kingsrook.qqq.backend.core.model.audits.AuditsMetaDataProvider;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
-import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
-import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
-import com.kingsrook.qbits.quicksearch.opensearch.BulkIndexResult;
-import com.kingsrook.qbits.quicksearch.opensearch.OpenSearchDocument;
-import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchOpenSearchClient;
 import org.apache.logging.log4j.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -628,12 +633,35 @@ class BasepullIndexStepTest extends BaseQuickSearchTest
       new BasepullIndexStep().run(new RunBackendStepInput(), new RunBackendStepOutput());
 
       Instant watermark = queryAll(QuickSearchIndex.TABLE_NAME).get(0).getValueInstant("lastBasepullTime");
+      assertThat(watermark).isEqualTo(watermark.truncatedTo(ChronoUnit.MICROS));
       assertThat(watermark).as("watermark is captured before the first query").isBeforeOrEqualTo(insertedAt.get());
 
       indexedBatches.clear();
       new BasepullIndexStep().run(new RunBackendStepInput(), new RunBackendStepOutput());
 
       assertThat(allIndexedIds()).as("only the record modified during the first run is re-indexed").containsExactly("3");
+   }
+
+
+
+   /*******************************************************************************
+    ** A stored run start can have finer precision than Core's modify date.
+    ** Include a write in that same microsecond, even with no overlap.
+    *******************************************************************************/
+   @Test
+   void testSubMicrosecondWatermark() throws QException
+   {
+      QuickSearchQBitContext.getConfig().withBasepullOverlapSeconds(0);
+      useExplicitTimestampField();
+      Instant watermark = Instant.parse("2026-01-01T00:00:00.123456700Z");
+      Instant writeTime = watermark.truncatedTo(ChronoUnit.MICROS);
+      insertTestEntity("Earlier", UPDATED_AT, writeTime.minus(1, ChronoUnit.MICROS));
+      insertTestEntity("Concurrent", UPDATED_AT, writeTime);
+      insertIndexRow(TEST_ENTITY_TABLE, true, watermark, 0);
+
+      new BasepullIndexStep().run(new RunBackendStepInput(), new RunBackendStepOutput());
+
+      assertThat(allIndexedIds()).containsExactly("2");
    }
 
 

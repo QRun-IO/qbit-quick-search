@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -27,6 +32,9 @@ import java.util.Set;
 import java.util.TimeZone;
 import java.util.regex.Pattern;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
+import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.permissions.PermissionLevel;
@@ -37,9 +45,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.scheduleing.QSchedulerMetaD
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.utils.CollectionUtils;
 import com.kingsrook.qqq.backend.core.utils.StringUtils;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
-import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
 import org.quartz.CronExpression;
 
 
@@ -295,6 +300,7 @@ public class QuickSearchQBitConfig implements QBitConfig
                errors.add("opensearchUsername and opensearchPassword are set but authMode is NONE");
             }
          }
+         default -> errors.add("Unsupported OpenSearch authentication mode: " + effectiveAuthMode);
       }
    }
 

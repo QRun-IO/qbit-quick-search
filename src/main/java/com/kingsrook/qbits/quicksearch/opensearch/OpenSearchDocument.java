@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -212,6 +217,9 @@ public class OpenSearchDocument
 
 
 
+   /*******************************************************************************
+    ** Return the stable document key for this table and record.
+    ******************************************************************************/
    @JsonIgnore
    public String getDocumentId()
    {

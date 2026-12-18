@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -13,13 +18,18 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 package com.kingsrook.qbits.quicksearch;
 
 
-import java.util.ArrayList;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import com.kingsrook.qbits.quicksearch.actions.QuickSearchRecordSearchProvider;
+import com.kingsrook.qbits.quicksearch.annotations.QuickSearchField;
+import com.kingsrook.qbits.quicksearch.annotations.QuickSearchable;
+import com.kingsrook.qbits.quicksearch.listeners.QuickSearchRecordChangeListener;
 import com.kingsrook.qqq.backend.core.actions.tables.RecordSearchProviderInterface;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
@@ -32,19 +42,15 @@ import com.kingsrook.qqq.backend.core.model.metadata.QAuthenticationType;
 import com.kingsrook.qqq.backend.core.model.metadata.QBackendMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.authentication.QAuthenticationMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
+import com.kingsrook.qqq.backend.core.model.metadata.permissions.PermissionLevel;
+import com.kingsrook.qqq.backend.core.model.metadata.scheduleing.quartz.QuartzSchedulerMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryRecordStore;
-import com.kingsrook.qbits.quicksearch.annotations.QuickSearchField;
-import com.kingsrook.qbits.quicksearch.annotations.QuickSearchable;
-import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
-import com.kingsrook.qqq.backend.core.model.metadata.permissions.PermissionLevel;
-import com.kingsrook.qqq.backend.core.model.metadata.scheduleing.quartz.QuartzSchedulerMetaData;
-import com.kingsrook.qbits.quicksearch.actions.QuickSearchRecordSearchProvider;
-import com.kingsrook.qbits.quicksearch.listeners.QuickSearchRecordChangeListener;
 import org.apache.logging.log4j.Level;
 import org.json.JSONObject;
 import org.junit.jupiter.api.AfterEach;
@@ -147,6 +153,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Represent an annotated entity with a missing field.
+    ******************************************************************************/
    @QuickSearchable(tableName = "person")
    static class BadFieldEntity
    {
@@ -168,6 +177,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Set up a host instance.
+    ******************************************************************************/
    @BeforeEach
    void setUp()
    {
@@ -177,6 +189,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Clear the test context.
+    ******************************************************************************/
    @AfterEach
    void tearDown()
    {
@@ -484,6 +499,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Omit the listener when real-time indexing is disabled.
+    ******************************************************************************/
    @Test
    void testProduce_realTimeIndexingDisabled_noListener() throws QException
    {
@@ -496,6 +514,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Install indexing processes.
+    ******************************************************************************/
    @Test
    void testProduce_createsProcesses() throws QException
    {
@@ -704,6 +725,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Apply permission rules and the unique key.
+    ******************************************************************************/
    @Test
    void testProduce_permissionRulesAndUniqueKey() throws QException
    {
@@ -720,6 +744,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Schedule work when the host supplies a scheduler.
+    ******************************************************************************/
    @Test
    void testProduce_schedulesWhenSchedulerConfigured() throws QException
    {
@@ -755,6 +782,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Keep processes unscheduled without a scheduler.
+    ******************************************************************************/
    @Test
    void testProduce_noScheduler_processesUnscheduled() throws QException
    {
@@ -766,6 +796,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Register only the requested processes.
+    ******************************************************************************/
    @Test
    void testProduce_flagsControlProcessRegistration() throws QException
    {
@@ -779,6 +812,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Reject an unreachable cluster in fail-fast mode.
+    ******************************************************************************/
    @Test
    void testProduce_failFast_unreachableCluster_throws()
    {
@@ -792,6 +828,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Reject an annotation that names a missing field.
+    ******************************************************************************/
    @Test
    void testProduce_annotationFieldMissing_throws()
    {
@@ -805,6 +844,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Report disabled when no configuration exists.
+    ******************************************************************************/
    @Test
    void testIsEnabled_falseWithoutConfig()
    {
@@ -814,6 +856,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Require configuration before producing metadata.
+    ******************************************************************************/
    @Test
    void testProduce_withoutConfig_throws()
    {
@@ -823,6 +868,9 @@ class QuickSearchQBitProducerTest
 
 
 
+   /*******************************************************************************
+    ** Combine annotation and explicit table configuration.
+    ******************************************************************************/
    @Test
    void testProduce_mixedMode_bothSourcesMerged() throws QException
    {

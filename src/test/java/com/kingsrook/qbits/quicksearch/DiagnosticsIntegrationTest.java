@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +25,22 @@ package com.kingsrook.qbits.quicksearch;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import com.kingsrook.qbits.quicksearch.diagnostics.AnalyzerTester;
+import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml.Check;
+import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml.Level;
+import com.kingsrook.qbits.quicksearch.diagnostics.IndexValidator;
+import com.kingsrook.qbits.quicksearch.diagnostics.QuickSearchDeveloperPanelProvider;
+import com.kingsrook.qbits.quicksearch.diagnostics.RecordInspector;
+import com.kingsrook.qbits.quicksearch.diagnostics.RecordReindexer;
+import com.kingsrook.qbits.quicksearch.diagnostics.SearchPathDiagnosis;
+import com.kingsrook.qbits.quicksearch.diagnostics.SearchPlayground;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
+import com.kingsrook.qbits.quicksearch.opensearch.OpenSearchDocument;
+import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchDiagnosticsOperations;
+import com.kingsrook.qbits.quicksearch.processes.FullReindexStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.InspectRecordStep;
 import com.kingsrook.qqq.backend.core.actions.developer.DeveloperPanelsAction;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
 import com.kingsrook.qqq.backend.core.actions.permissions.TablePermissionSubType;
@@ -48,22 +69,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryRecordStore;
-import com.kingsrook.qbits.quicksearch.diagnostics.AnalyzerTester;
-import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml.Check;
-import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml.Level;
-import com.kingsrook.qbits.quicksearch.diagnostics.IndexValidator;
-import com.kingsrook.qbits.quicksearch.diagnostics.QuickSearchDeveloperPanelProvider;
-import com.kingsrook.qbits.quicksearch.diagnostics.RecordInspector;
-import com.kingsrook.qbits.quicksearch.diagnostics.RecordReindexer;
-import com.kingsrook.qbits.quicksearch.diagnostics.SearchPathDiagnosis;
-import com.kingsrook.qbits.quicksearch.diagnostics.SearchPlayground;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
-import com.kingsrook.qbits.quicksearch.opensearch.OpenSearchDocument;
-import com.kingsrook.qbits.quicksearch.opensearch.QuickSearchDiagnosticsOperations;
-import com.kingsrook.qbits.quicksearch.processes.FullReindexStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.InspectRecordStep;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.MethodOrderer;
@@ -203,6 +208,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Inspect a complete playground search.
+    ******************************************************************************/
    @Test
    @Order(1)
    void testPlayground_fullPicture() throws Exception
@@ -241,6 +249,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Compare analyzer tokens with query matches.
+    ******************************************************************************/
    @Test
    @Order(2)
    void testAnalyzer_tokensAndQueryMatch() throws Exception
@@ -257,6 +268,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Show why a current record matched.
+    ******************************************************************************/
    @Test
    @Order(3)
    void testInspect_currentRecordAndMatchReasons() throws Exception
@@ -289,6 +303,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Reflect the indexed record in the developer panel.
+    ******************************************************************************/
    @Test
    @Order(3)
    void testDeveloperPanel_currentRecordIsIndexed() throws Exception
@@ -318,6 +335,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Distinguish missing documents from stale ones.
+    ******************************************************************************/
    @Test
    @Order(4)
    void testInspect_staleAndMissing() throws Exception
@@ -338,6 +358,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Report drift, orphans and leftover entries.
+    ******************************************************************************/
    @Test
    @Order(5)
    void testValidate_findsDriftOrphansAndLeftovers() throws Exception
@@ -384,6 +407,9 @@ class DiagnosticsIntegrationTest
 
 
 
+   /*******************************************************************************
+    ** Repair stale, missing and orphaned documents.
+    ******************************************************************************/
    @Test
    @Order(6)
    void testReindex_fixesStaleMissingAndOrphan() throws Exception

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,6 +28,18 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
+import com.kingsrook.qbits.quicksearch.MissingLibraryTransportCustomizer;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
+import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.processes.AbstractIndexingStep;
+import com.kingsrook.qbits.quicksearch.publisher.IndexEvent;
+import com.kingsrook.qbits.quicksearch.publisher.IndexEventAction;
+import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
 import com.kingsrook.qqq.backend.core.actions.QBackendTransaction;
 import com.kingsrook.qqq.backend.core.actions.ai.AiFieldMetaData;
 import com.kingsrook.qqq.backend.core.actions.tables.DeleteAction;
@@ -41,26 +58,14 @@ import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
 import com.kingsrook.qqq.backend.core.model.actions.tables.update.UpdateInput;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
 import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
-import com.kingsrook.qqq.backend.core.model.metadata.security.DataClassification;
-import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 import com.kingsrook.qqq.backend.core.model.metadata.possiblevalues.QPossibleValueSource;
 import com.kingsrook.qqq.backend.core.model.metadata.qbits.QBitMetaData;
+import com.kingsrook.qqq.backend.core.model.metadata.security.DataClassification;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
-import com.kingsrook.qbits.quicksearch.BaseQuickSearchTest;
-import com.kingsrook.qbits.quicksearch.MissingLibraryTransportCustomizer;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
-import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
-import com.kingsrook.qbits.quicksearch.QuickSearchableTableConfig;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.processes.AbstractIndexingStep;
-import com.kingsrook.qbits.quicksearch.publisher.IndexEvent;
-import com.kingsrook.qbits.quicksearch.publisher.IndexEventAction;
-import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
+import com.kingsrook.qqq.backend.core.model.session.QSession;
 import org.apache.logging.log4j.Level;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -92,6 +97,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Prepare a listener and test publisher.
+    ******************************************************************************/
    @BeforeEach
    void setUpListener()
    {
@@ -138,6 +146,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Insert a record through the configured backend.
+    ******************************************************************************/
    private Integer insert(String name, QBackendTransaction transaction) throws QException
    {
       InsertInput insertInput = new InsertInput();
@@ -171,6 +182,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Restrict an enabled listener to configured tables.
+    ******************************************************************************/
    @Test
    void testAppliesTo_onlyConfiguredTablesWhenEnabled()
    {
@@ -184,6 +198,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Publish immediately outside a transaction.
+    ******************************************************************************/
    @Test
    void testInsert_withoutTransaction_publishesImmediately() throws QException
    {
@@ -199,6 +216,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Index display values and possible value labels.
+    ******************************************************************************/
    @Test
    void testInsert_indexesDisplayValuesAndPossibleValueLabels() throws QException
    {
@@ -222,6 +242,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Record failed insert reads only after commit.
+    ******************************************************************************/
    @Test
    void testInsert_reReadFails_recordsFailedEventsAfterCommit() throws QException
    {
@@ -249,6 +272,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Log the failed insert read and discard replay work on rollback.
+    ******************************************************************************/
    @Test
    void testInsert_reReadFailsThenRollback_logsCauseAndRecordsNothing() throws QException
    {
@@ -274,6 +300,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Delay insert publication until commit.
+    ******************************************************************************/
    @Test
    void testInsert_withTransaction_publishesOnlyAfterCommit() throws QException
    {
@@ -288,6 +317,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Discard pending insert work on rollback.
+    ******************************************************************************/
    @Test
    void testInsert_withTransaction_rollbackNeverPublishes() throws QException
    {
@@ -300,6 +332,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Fetch the whole record after a partial update.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadsFullRecord() throws QException
    {
@@ -319,6 +354,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Publish deletion events.
+    ******************************************************************************/
    @Test
    void testDelete_publishesDeleteEvents() throws QException
    {
@@ -338,6 +376,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Record publication failures without failing the original write.
+    ******************************************************************************/
    @Test
    void testPublishFailure_writesFailedEventAndDoesNotFailWrite() throws QException
    {
@@ -455,6 +496,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Skip disabled tables.
+    ******************************************************************************/
    @Test
    void testDisabledTable_isSkipped() throws QException
    {
@@ -470,6 +514,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Capture deletes for the replacement index during a rebuild.
+    ******************************************************************************/
    @Test
    void testDelete_duringFullReindex_isCapturedForTheNewIndex() throws QException
    {
@@ -489,6 +536,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Keep both replay rows if a delete fails during a rebuild.
+    ******************************************************************************/
    @Test
    void testDelete_publishFailureDuringFullReindex_recordsBothRows() throws QException
    {
@@ -502,6 +552,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Avoid capturing deletes outside a rebuild.
+    ******************************************************************************/
    @Test
    void testDelete_withoutFullReindex_isNotCaptured() throws QException
    {
@@ -514,6 +567,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Pass captured work to basepull if the rebuild finishes before insertion.
+    ******************************************************************************/
    @Test
    void testCapture_rebuildFinishedBeforeInsert_handsRowsToBasepull() throws QException
    {
@@ -534,6 +590,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Record failed update reads after commit.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadFails_recordsFailedEventsAfterCommit() throws QException
    {
@@ -563,6 +622,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Log the failed update read and discard replay work on rollback.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadFailsThenRollback_logsCauseAndRecordsNothing() throws QException
    {
@@ -589,6 +651,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Retain replay events after linkage errors during update reads.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadFailsLinkage_recordsFailedEvents() throws QException
    {
@@ -604,6 +669,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Record failures immediately outside a transaction.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadFailsWithoutTransaction_recordsImmediately() throws QException
    {
@@ -617,6 +685,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Log both the update read and replay failure without propagating them.
+    ******************************************************************************/
    @Test
    void testUpdate_reReadAndRecordingBothFail_logsAndDoesNotThrow()
    {
@@ -647,6 +718,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Retain failed events after a client construction linkage error.
+    ******************************************************************************/
    @Test
    void testClientBuildFailsLinkage_recordsFailedEvents() throws QException
    {
@@ -668,6 +742,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Retain failed events after a publication linkage error.
+    ******************************************************************************/
    @Test
    void testPublishFailsLinkage_recordsFailedEvents() throws QException
    {
@@ -684,6 +761,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Simulate failed record reads.
+    ******************************************************************************/
    private MockedConstruction<QueryAction> failingQueries(Throwable failure)
    {
       /////////////////////////////////////////////////////////
@@ -697,6 +777,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Build an update event.
+    ******************************************************************************/
    private RecordChangeEvent updateEvent(QBackendTransaction transaction, Integer... ids)
    {
       return (changeEvent(RecordChangeType.UPDATE, transaction, ids));
@@ -704,6 +787,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Build a change event for the listener.
+    ******************************************************************************/
    private RecordChangeEvent changeEvent(RecordChangeType type, QBackendTransaction transaction, Integer... ids)
    {
       List<QRecord> records = new ArrayList<>();
@@ -716,6 +802,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Delete through the test backend.
+    ******************************************************************************/
    private void delete(Integer id) throws QException
    {
       DeleteInput deleteInput = new DeleteInput();
@@ -726,6 +815,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Set up an index row in the requested state.
+    ******************************************************************************/
    private void insertIndexRowWithStatus(String status) throws QException
    {
       InsertInput insertInput = new InsertInput();
@@ -737,6 +829,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Read events waiting for replay.
+    ******************************************************************************/
    private List<QRecord> queryFailedEvents() throws QException
    {
       QueryInput queryInput = new QueryInput();
@@ -746,6 +841,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Capture a delete even if the rebuild ends during publication.
+    ******************************************************************************/
    @Test
    void testDelete_rebuildEndsDuringPublish_isStillCaptured() throws QException
    {
@@ -772,6 +870,9 @@ class QuickSearchRecordChangeListenerTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Change the index row state.
+    ******************************************************************************/
    private void setIndexRowStatus(String status) throws QException
    {
       QueryInput queryInput = new QueryInput();

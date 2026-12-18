@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +25,12 @@ package com.kingsrook.qbits.quicksearch.processes.diagnostics;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml;
+import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsSupport;
+import com.kingsrook.qbits.quicksearch.diagnostics.SearchPathDiagnosis;
+import com.kingsrook.qbits.quicksearch.diagnostics.SearchPlayground;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
 import com.kingsrook.qqq.backend.core.actions.tables.QueryAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
@@ -33,12 +44,6 @@ import com.kingsrook.qqq.backend.core.model.actions.tables.query.QueryInput;
 import com.kingsrook.qqq.backend.core.model.data.QRecord;
 import com.kingsrook.qqq.backend.core.utils.CollectionUtils;
 import com.kingsrook.qqq.backend.core.utils.StringUtils;
-import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
-import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsHtml;
-import com.kingsrook.qbits.quicksearch.diagnostics.DiagnosticsSupport;
-import com.kingsrook.qbits.quicksearch.diagnostics.SearchPathDiagnosis;
-import com.kingsrook.qbits.quicksearch.diagnostics.SearchPlayground;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
 
 
 /*******************************************************************************

@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -84,6 +89,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Derive the host, port and scheme from the URL.
+    ******************************************************************************/
    @Test
    void testUrl_replacesHostPortAndScheme()
    {
@@ -100,6 +108,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Report malformed URLs.
+    ******************************************************************************/
    @Test
    void testUrl_invalid_addsError()
    {
@@ -109,6 +120,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject embedded user information without exposing it.
+    ******************************************************************************/
    @Test
    void testUrl_withUserInfo_isRejectedWithoutEchoingIt()
    {
@@ -121,6 +135,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Infer authentication from credentials.
+    ******************************************************************************/
    @Test
    void testAuthMode_inferredFromCredentials()
    {
@@ -131,6 +148,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject plaintext Basic authentication without explicit permission.
+    ******************************************************************************/
    @Test
    void testBasic_overPlainHttp_isRefusedUnlessAllowed()
    {
@@ -143,6 +163,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Require credentials for explicit Basic authentication.
+    ******************************************************************************/
    @Test
    void testBasic_explicitWithoutCredentials_addsError()
    {
@@ -151,6 +174,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject credentials when authentication is disabled.
+    ******************************************************************************/
    @Test
    void testNone_withCredentials_addsError()
    {
@@ -159,6 +185,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Check SigV4 requirements and defaults.
+    ******************************************************************************/
    @Test
    void testSigV4_requirementsAndDefaults()
    {
@@ -179,6 +208,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Limit insecure TLS to loopback unless explicitly overridden.
+    ******************************************************************************/
    @Test
    void testTls_insecureSkipVerify_onlyForLoopbackUnlessOverridden()
    {
@@ -194,6 +226,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject simultaneous CA and trust store configuration.
+    ******************************************************************************/
    @Test
    void testTls_caAndTrustStoreTogether_addsError()
    {
@@ -203,6 +238,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Validate index names.
+    ******************************************************************************/
    @Test
    void testIndexName_rules()
    {
@@ -219,6 +257,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Resolve configured fields against the instance.
+    ******************************************************************************/
    @Test
    void testFieldExistence_checkedAgainstInstanceTables()
    {
@@ -235,6 +276,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject colons in table names.
+    ******************************************************************************/
    @Test
    void testTableName_withColon_addsError()
    {
@@ -243,6 +287,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Require an existing scheduler for cron settings.
+    ******************************************************************************/
    @Test
    void testScheduling_schedulerMustExist_andCronNeedsScheduler()
    {
@@ -335,6 +382,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Reject nonpositive limits.
+    ******************************************************************************/
    @Test
    void testNumbers_mustBePositive()
    {
@@ -367,6 +417,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Use the default stale interval when omitted.
+    ******************************************************************************/
    @Test
    void testFullReindexStaleMinutes_nullIsValid_andMeansTheDefault()
    {
@@ -378,6 +431,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Allow validation before the instance is available.
+    ******************************************************************************/
    @Test
    void testValidate_nullInstance_isSafe()
    {
@@ -388,6 +444,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Map the legacy scheduling flag to both new flags.
+    ******************************************************************************/
    @Test
    void testDeprecatedScheduledFlag_setsBothNewFlags()
    {
@@ -403,6 +462,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Redact secrets from the configuration summary.
+    ******************************************************************************/
    @Test
    void testToString_redactsSecrets()
    {
@@ -412,6 +474,9 @@ class QuickSearchQBitConfigValidationTest
 
 
 
+   /*******************************************************************************
+    ** Check the default configuration.
+    ******************************************************************************/
    @Test
    void testDefaults()
    {

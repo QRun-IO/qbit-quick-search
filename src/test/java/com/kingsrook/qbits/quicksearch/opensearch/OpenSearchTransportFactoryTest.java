@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,17 +22,17 @@
 package com.kingsrook.qbits.quicksearch.opensearch;
 
 
-import com.kingsrook.qqq.backend.core.exceptions.QException;
-import com.kingsrook.qqq.backend.core.logging.QCollectingLogger;
-import com.kingsrook.qqq.backend.core.logging.QLogger;
 import com.kingsrook.qbits.quicksearch.QuickSearchAuthMode;
 import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
 import com.kingsrook.qbits.quicksearch.QuickSearchTlsConfig;
+import com.kingsrook.qqq.backend.core.exceptions.QException;
+import com.kingsrook.qqq.backend.core.logging.QCollectingLogger;
+import com.kingsrook.qqq.backend.core.logging.QLogger;
 import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
 import org.apache.logging.log4j.Level;
-import org.opensearch.client.transport.OpenSearchTransport;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.opensearch.client.transport.OpenSearchTransport;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
@@ -71,6 +76,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Identify an empty password field without disclosing secrets.
+    ******************************************************************************/
    @Test
    void testBasic_emptyPasswordReference_namesFieldNotSecrets()
    {
@@ -91,6 +99,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Handle blank and unset references as missing values.
+    ******************************************************************************/
    @Test
    void testBasic_blankOrUnsetReference_isTreatedAsMissing()
    {
@@ -117,6 +128,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Keep unresolved fallback expressions out of error messages.
+    ******************************************************************************/
    @Test
    void testBasic_unresolvedFallbackChain_neverEchoesTheLiteral()
    {
@@ -133,6 +147,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Build a transport with resolved credentials.
+    ******************************************************************************/
    @Test
    void testBasic_resolvedReferences_buildTransport() throws Exception
    {
@@ -152,6 +169,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Identify unresolved TLS paths by their field names.
+    ******************************************************************************/
    @Test
    void testTls_unresolvedPaths_nameTheField()
    {
@@ -178,6 +198,9 @@ class OpenSearchTransportFactoryTest
 
 
 
+   /*******************************************************************************
+    ** Warn when hostname verification is disabled.
+    ******************************************************************************/
    @Test
    void testHostnameVerificationDisabled_logsWarning()
    {

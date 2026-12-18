@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -19,6 +24,14 @@ package com.kingsrook.qbits.quicksearch.metadata;
 
 import java.util.ArrayList;
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.AnalyzeTextStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.InspectRecordStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.ReindexRecordsStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.SearchPlaygroundStep;
+import com.kingsrook.qbits.quicksearch.processes.diagnostics.ValidateIndexStep;
 import com.kingsrook.qqq.backend.core.actions.tables.RecordSearchAction;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
@@ -34,14 +47,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.processes.QProcessMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.processes.QRecordListMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.scheduleing.QScheduleMetaData;
 import com.kingsrook.qqq.backend.core.utils.StringUtils;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.AbstractDiagnosticToolStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.AnalyzeTextStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.InspectRecordStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.ReindexRecordsStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.SearchPlaygroundStep;
-import com.kingsrook.qbits.quicksearch.processes.diagnostics.ValidateIndexStep;
 
 
 /*******************************************************************************

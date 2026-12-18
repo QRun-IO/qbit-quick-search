@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +23,12 @@ package com.kingsrook.qbits.quicksearch;
 
 
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsWidgetMetaDataProducer;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
 import com.kingsrook.qqq.backend.core.context.QContext;
 import com.kingsrook.qqq.backend.core.exceptions.QException;
 import com.kingsrook.qqq.backend.core.instances.QInstanceValidator;
@@ -37,13 +48,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.Capability;
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule;
-
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsWidgetMetaDataProducer;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchDiagnosticEvent;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchValidationRun;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -110,6 +114,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Install diagnostic tables, processes and the widget.
+    ******************************************************************************/
    @Test
    void testProduce_addsTablesProcessesAndWidget() throws QException
    {
@@ -174,6 +181,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Validate the assembled instance.
+    ******************************************************************************/
    @Test
    void testProduce_instancePassesValidation() throws QException
    {
@@ -184,6 +194,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Omit diagnostic metadata when disabled.
+    ******************************************************************************/
    @Test
    void testProduce_diagnosticsOff_addsNothing() throws QException
    {
@@ -199,6 +212,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Retain fixed tools when record actions are disabled.
+    ******************************************************************************/
    @Test
    void testProduce_recordActionsOff_keepsFixedTools() throws QException
    {
@@ -212,6 +228,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Register a validation schedule from cron.
+    ******************************************************************************/
    @Test
    void testProduce_validationCron_schedulesTheValidation() throws QException
    {
@@ -228,6 +247,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Require a scheduler and tools for scheduled validation.
+    ******************************************************************************/
    @Test
    void testValidate_validationCronNeedsSchedulerAndTools()
    {
@@ -273,6 +295,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Enforce sample size and rate limits.
+    ******************************************************************************/
    @Test
    void testValidate_sampleSizeAndRateBounds()
    {
@@ -286,6 +311,9 @@ class DiagnosticsMetaDataTest
 
 
 
+   /*******************************************************************************
+    ** Apply the host prefix to tools and tables.
+    ******************************************************************************/
    @Test
    void testProduce_prefixAppliesToToolsAndTables() throws QException
    {

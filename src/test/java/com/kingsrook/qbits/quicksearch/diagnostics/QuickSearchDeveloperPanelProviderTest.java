@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -20,6 +25,16 @@ package com.kingsrook.qbits.quicksearch.diagnostics;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitProducer;
+import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.QuickSearchStartupMode;
+import com.kingsrook.qbits.quicksearch.SearchableFieldConfig;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchAdminAppMetaDataProducer;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDeveloperPanelsMetaDataProducer;
+import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
 import com.kingsrook.qqq.backend.core.actions.developer.DeveloperPanelsAction;
 import com.kingsrook.qqq.backend.core.actions.permissions.PermissionsHelper;
 import com.kingsrook.qqq.backend.core.actions.permissions.TablePermissionSubType;
@@ -48,16 +63,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSession;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryBackendModule;
 import com.kingsrook.qqq.backend.core.modules.backend.implementations.memory.MemoryRecordStore;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitContext;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitProducer;
-import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
-import com.kingsrook.qbits.quicksearch.QuickSearchStartupMode;
-import com.kingsrook.qbits.quicksearch.SearchableFieldConfig;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchAdminAppMetaDataProducer;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDeveloperPanelsMetaDataProducer;
-import com.kingsrook.qbits.quicksearch.metadata.QuickSearchDiagnosticsProcessMetaDataHelper;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchFailedEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -234,6 +239,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Register the provider once per instance.
+    ******************************************************************************/
    @Test
    void testProducerRegistersProviderOnce() throws QException
    {
@@ -247,6 +255,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Check when the panel is available.
+    ******************************************************************************/
    @Test
    void testAvailability()
    {
@@ -263,6 +274,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Warn when OpenSearch is offline and keep the panel usable.
+    ******************************************************************************/
    @Test
    void testPanelWithOpenSearchDown_warnsInsteadOfFailing()
    {
@@ -314,6 +328,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Hide documents and actions from users without either permission.
+    ******************************************************************************/
    @Test
    void testWithoutDebugOrAdminPermission_noDocumentNoActions()
    {
@@ -333,6 +350,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Restrict debug users to inspection.
+    ******************************************************************************/
    @Test
    void testDebugWithoutAdmin_inspectActionOnly()
    {
@@ -347,6 +367,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Distinguish current documents from stale ones.
+    ******************************************************************************/
    @Test
    void testFakedInspection_currentAndStale() throws QException
    {
@@ -372,6 +395,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Handle a disabled table.
+    ******************************************************************************/
    @Test
    void testDisabledTable() throws QException
    {
@@ -386,6 +412,9 @@ class QuickSearchDeveloperPanelProviderTest
 
 
 
+   /*******************************************************************************
+    ** Bound the displayed text.
+    ******************************************************************************/
    @Test
    void testTruncate()
    {

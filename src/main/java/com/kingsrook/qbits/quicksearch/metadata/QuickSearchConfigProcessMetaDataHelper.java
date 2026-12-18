@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2026 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2026 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +23,16 @@ package com.kingsrook.qbits.quicksearch.metadata;
 
 
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchDocumentsChoice;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchSettings;
+import com.kingsrook.qbits.quicksearch.processes.config.AddSearchIndexSteps;
+import com.kingsrook.qbits.quicksearch.processes.config.ApplyIndexChangesSteps;
+import com.kingsrook.qbits.quicksearch.processes.config.CancelRunSteps;
+import com.kingsrook.qbits.quicksearch.processes.config.SetIndexingPausedSteps;
+import com.kingsrook.qbits.quicksearch.processes.config.StopIndexingSteps;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldMetaData;
 import com.kingsrook.qqq.backend.core.model.metadata.fields.QFieldType;
 import com.kingsrook.qqq.backend.core.model.metadata.layout.QIcon;
@@ -30,16 +45,6 @@ import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwith
 import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwithfrontend.AbstractTransformStep;
 import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwithfrontend.ExtractViaQueryStep;
 import com.kingsrook.qqq.backend.core.processes.implementations.etl.streamedwithfrontend.StreamedETLWithFrontendProcess;
-import com.kingsrook.qbits.quicksearch.QuickSearchQBitConfig;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchDocumentsChoice;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchSettings;
-import com.kingsrook.qbits.quicksearch.processes.config.AddSearchIndexSteps;
-import com.kingsrook.qbits.quicksearch.processes.config.ApplyIndexChangesSteps;
-import com.kingsrook.qbits.quicksearch.processes.config.CancelRunSteps;
-import com.kingsrook.qbits.quicksearch.processes.config.SetIndexingPausedSteps;
-import com.kingsrook.qbits.quicksearch.processes.config.StopIndexingSteps;
 
 
 /*******************************************************************************

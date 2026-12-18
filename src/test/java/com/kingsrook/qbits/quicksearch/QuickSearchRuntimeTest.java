@@ -1,4 +1,9 @@
 /*
+ * Copyright (c) 2024 Kingsrook, LLC
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/*
  * Copyright 2024 Kingsrook, LLC
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,6 +23,10 @@ package com.kingsrook.qbits.quicksearch;
 
 
 import java.util.List;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
+import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexField;
+import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
+import com.kingsrook.qbits.quicksearch.publisher.SynchronousIndexEventPublisher;
 import com.kingsrook.qqq.backend.core.actions.tables.InsertAction;
 import com.kingsrook.qqq.backend.core.actions.tables.UpdateAction;
 import com.kingsrook.qqq.backend.core.context.QContext;
@@ -31,10 +40,6 @@ import com.kingsrook.qqq.backend.core.model.metadata.QInstance;
 import com.kingsrook.qqq.backend.core.model.metadata.code.QCodeReference;
 import com.kingsrook.qqq.backend.core.model.metadata.qbits.QBitMetaData;
 import com.kingsrook.qqq.backend.core.model.session.QSystemUserSession;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
-import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexField;
-import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
-import com.kingsrook.qbits.quicksearch.publisher.SynchronousIndexEventPublisher;
 import org.apache.logging.log4j.Level;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -65,6 +70,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Resolve the runtime from the current instance.
+    ******************************************************************************/
    @Test
    void testGet_resolvesThroughQInstanceQBits()
    {
@@ -80,6 +88,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Report a missing runtime to callers that require one.
+    ******************************************************************************/
    @Test
    void testGetOrThrow_withoutRuntime_throws()
    {
@@ -89,6 +100,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Defer cluster contact when constructing the client.
+    ******************************************************************************/
    @Test
    void testGetClient_isLazyAndDoesNotContactCluster() throws QException
    {
@@ -102,6 +116,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Prefer the publisher supplied by the host.
+    ******************************************************************************/
    @Test
    void testGetPublisher_prefersHostSuppliedPublisher() throws QException
    {
@@ -116,6 +133,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Apply changes to enabled rows immediately in records mode.
+    ******************************************************************************/
    @Test
    void testIsTableEnabled_recordsMode_followsTheRowAtOnce() throws QException
    {
@@ -143,6 +163,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Read index rows when configuration tables are absent.
+    ******************************************************************************/
    @Test
    void testIsTableEnabled_withoutConfigTables_readsRow() throws QException
    {
@@ -177,6 +200,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Distinguish degraded and fail-fast startup after connection failures.
+    ******************************************************************************/
    @Test
    void testStart_degradedSwallowsConnectionFailure_failFastThrows()
    {
@@ -192,6 +218,9 @@ class QuickSearchRuntimeTest extends BaseQuickSearchTest
 
 
 
+   /*******************************************************************************
+    ** Apply startup policy when an optional library is absent.
+    ******************************************************************************/
    @Test
    void testStart_missingOptionalLibrary_degradedBoots_failFastThrows()
    {

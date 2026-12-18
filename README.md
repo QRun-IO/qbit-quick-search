@@ -8,7 +8,7 @@
 
 Annotate entity classes or declare tables in config, point the QBit at an OpenSearch cluster, produce it into your `QInstance`, and you get real-time indexing of committed writes, a scheduled catch-up and reconcile, a blackout-free full rebuild, and a permission-aware search API with relevance scoring, typeahead, highlights and pagination.
 
-Requires QQQ 4.1 (the QBit uses 4.1's record-change listeners, after-commit callbacks and runtime services). Serving core search (`POST /qqq/v1/search`, below) needs QQQ 4.1.0-RC.2 or later, the first release that carries the record-search provider SPI. The record developer panel (below) needs QQQ 4.1.0-RC.4 or later, which carries the developer panel contract; the current build requires QQQ 4.1.0-RC.7 for help bundles.
+This local candidate uses QQQ `4.3.0-RC.1` for record-change listeners, after-commit callbacks, runtime services, record search, developer panels and help bundles.
 
 ## What it does
 
@@ -49,11 +49,11 @@ For `AWS_SIGV4` add these optional dependencies to your host (the QBit declares 
 <dependency>
     <groupId>com.kingsrook.qbits</groupId>
     <artifactId>qbit-quick-search</artifactId>
-    <version>1.1.0-RC.1</version>
+    <version>1.1.0-RC.19</version>
 </dependency>
 ```
 
-`1.1.0-RC.1` is the current release candidate (the 1.1 line, published from `release/1.1`; it needs QQQ 4.1.0-RC.2 or later, see [Upgrading from 1.0](#upgrading-from-10)). Hosts staying on the 1.0 line use `1.0.0-RC.2`; `1.0.0` follows once host applications have adopted it (#12).
+Build `1.1.0-RC.19` locally with Java 21. Before upgrading an existing database, check the [1.1 migration guide](docs/MIGRATION-1.1.md), including the create and modify date columns on all eight Quick Search tables.
 
 Annotate entity classes:
 
@@ -277,7 +277,7 @@ CI=true ./mvnw verify                       # plus Testcontainers integration te
 ./mvnw verify -Dopensearch.test.image=opensearchproject/opensearch:3.9.0
 ```
 
-Use the wrapper: Maven 3.10 cannot read the published parent POM. The build imports QQQ 4.1.0-RC.8 through the default-active `qqq-snapshot` profile ahead of the parent BOM (override only with a compatible released version using `-Dqqq.snapshot.version=...`). Without Docker the integration tests are skipped locally; with `CI=true` they fail instead.
+Use the Maven wrapper. Stage `qbit-build-parent:3.0.0-RC.1` and QQQ `4.3.0-RC.1` locally. Run `CI=true ./mvnw verify` with Docker to require the OpenSearch tests.
 
 ## Upgrading from 1.0
 
@@ -420,7 +420,7 @@ deadline. Incomplete measurements never become zero; indexes absent from the bou
 Details contain counts, timestamps and flags, never stored error text or credentials.
 
 The status endpoint, diagnostics widget and record developer panel remain available.
-This integration requires QQQ 4.1.0-RC.8 or later, which includes the central health SPI. The POM pins that release. For local offline verification:
+The central health SPI is included in the inherited QQQ version. With all dependencies cached, run the following command.
 
 ```powershell
 ./mvnw.cmd -o verify
@@ -455,9 +455,7 @@ Diagnostic views also omit protected values and the raw response for these table
 This does not purge old OpenSearch backups or retained physical indexes; apply your
 host's retention policy to those copies.
 
-This release builds against QQQ **4.1.0-RC.7**. Support for the host's
-`AuditValueProtector` classification (`ClassifiedValues`, qqq#1182) and
-`FieldAccessHelper.getLockTier` (qqq#1172) is deferred until the qbit moves to RC.7.
+This candidate builds against QQQ **4.3.0-RC.1**. Review the host classification policy before enabling search on a table.
 
 ## In-app help
 
@@ -478,3 +476,12 @@ the host bundle. Keep the bundle's literal version aligned with the POM revision
 `QuickSearchTablesGuardrailTest.helpBundleIsComplete` uses `HelpBundleAssertions`
 to check owned objects, non-trivial fields, summary length and live references.
 The same test class checks registration without the help subsystem.
+
+## Build, install and use the QQQ 4.3 candidate
+
+Use Java 21. Make sure Maven can resolve QQQ 4.3.0-RC.1, qbit-build-parent 3.0.0-RC.1 and any required sibling QBits.
+Run `bash ./mvnw -B install` from the repository root to test and install the candidate locally.
+Add `com.kingsrook.qbits:qbit-quick-search:1.1.0-RC.19` to a test application. The entry point is `com.kingsrook.qbits.quicksearch.QuickSearchQBitProducer`.
+
+The release target is the Product tier of KofTwentyTwo standards 1.2.1. Certification is pending.
+See [contribution guidelines](CONTRIBUTING.md) and [security reporting and support](SECURITY.md).
