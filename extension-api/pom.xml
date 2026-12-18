@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+   <modelVersion>4.0.0</modelVersion>
+   <parent>
+      <groupId>com.kingsrook.qbits</groupId>
+      <artifactId>qbit-quick-search-reactor</artifactId>
+      <version>${revision}</version>
+   </parent>
+   <artifactId>qbit-quick-search-extension-api</artifactId>
+   <name>Quick Search catalog extension API</name>
+   <description>Compile-only API for catalog providers. Quick Search supplies these types at runtime.</description>
+   <properties>
+      <qbit.noticesDirectory>${project.basedir}/..</qbit.noticesDirectory>
+   </properties>
+   <dependencies>
+      <dependency>
+         <groupId>com.kingsrook.qqq</groupId>
+         <artifactId>qqq-backend-core</artifactId>
+      </dependency>
+   </dependencies>
+   <build>
+      <!-- One authoritative source, compiled here with only QQQ core available. -->
+      <sourceDirectory>${project.basedir}/../src/main/java</sourceDirectory>
+      <plugins>
+         <plugin>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <configuration>
+               <includes>
+                  <include>com/kingsrook/qbits/quicksearch/api/extension/**/*.java</include>
+               </includes>
+            </configuration>
+         </plugin>
+      </plugins>
+   </build>
+</project>

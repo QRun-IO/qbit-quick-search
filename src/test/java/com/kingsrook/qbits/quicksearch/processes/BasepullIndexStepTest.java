@@ -599,6 +599,27 @@ class BasepullIndexStepTest extends BaseQuickSearchTest
 
 
    /*******************************************************************************
+    ** A write later in the same millisecond can be stored at millisecond
+    ** precision. Re-read that tick even with overlap disabled.
+    *******************************************************************************/
+   @Test
+   void testWatermark_includesWritesRoundedToTheSameMillisecond() throws QException
+   {
+      QuickSearchQBitContext.getConfig().withBasepullOverlapSeconds(0);
+      useExplicitTimestampField();
+      Instant tick = Instant.now().minus(1, ChronoUnit.HOURS).truncatedTo(ChronoUnit.MILLIS);
+      insertTestEntity("previous tick", UPDATED_AT, tick.minusMillis(1));
+      insertTestEntity("rounded write", UPDATED_AT, tick);
+      insertIndexRow(TEST_ENTITY_TABLE, true, tick.plusNanos(123456), 0);
+
+      new BasepullIndexStep().run(new RunBackendStepInput(), new RunBackendStepOutput());
+
+      assertThat(allIndexedIds()).containsExactly("2");
+   }
+
+
+
+   /*******************************************************************************
     ** Test: the stored watermark is the run's START time, so a record modified
     ** while the run is in progress is picked up by the next run. The record is
     ** inserted from inside the mocked indexDocuments call, after the first page

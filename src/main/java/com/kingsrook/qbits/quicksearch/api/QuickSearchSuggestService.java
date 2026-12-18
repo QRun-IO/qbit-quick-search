@@ -28,6 +28,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import com.kingsrook.qbits.quicksearch.QuickSearchRuntime;
+import com.kingsrook.qbits.quicksearch.CatalogRecordSearch;
 import com.kingsrook.qbits.quicksearch.actions.QuickSearchAction;
 import com.kingsrook.qbits.quicksearch.actions.QuickSearchInput;
 import com.kingsrook.qbits.quicksearch.actions.QuickSearchOutput;
@@ -98,7 +99,7 @@ public final class QuickSearchSuggestService
       {
          if(runtime.getClient() == null)
          {
-            return (empty);
+            return (CatalogRecordSearch.merge(empty, tableNames, itemLimit, groupLimit));
          }
          output = new QuickSearchAction().execute(new QuickSearchInput().withSearchTerm(normalized)
             .withTableNames(tableNames).withLimitPerTable(itemLimit + 1).withSinglePass(true));
@@ -110,7 +111,7 @@ public final class QuickSearchSuggestService
       catch(QException | RuntimeException e)
       {
          LOG.debug("Quick Search suggestions unavailable", e);
-         return (empty);
+         return (CatalogRecordSearch.merge(empty, tableNames, itemLimit, groupLimit));
       }
 
       Map<String, List<QuickSearchResult>> byTable = new LinkedHashMap<>();
@@ -138,7 +139,7 @@ public final class QuickSearchSuggestService
          }).toList();
          groups.add(new QuickSearchSuggest.Group(first.getTableName(), first.getTableLabel(), hits.size() > itemLimit, items));
       }
-      return (new QuickSearchSuggest(normalized, groups, ranked.size() > groupLimit));
+      return (CatalogRecordSearch.merge(new QuickSearchSuggest(normalized, groups, ranked.size() > groupLimit), tableNames, itemLimit, groupLimit));
    }
 
 

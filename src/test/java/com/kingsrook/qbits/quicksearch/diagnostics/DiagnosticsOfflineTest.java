@@ -224,11 +224,11 @@ class DiagnosticsOfflineTest
    @Test
    void testRedactResponse_hidesUnreadableHits()
    {
-      String json = "{\"hits\":{\"hits\":[{\"_source\":{\"recordId\":\"1\",\"recordLabel\":\"ok\"},\"highlight\":{\"x\":[\"y\"]}},"
-         + "{\"_source\":{\"recordId\":\"2\",\"recordLabel\":\"private\"},\"highlight\":{\"x\":[\"secret\"]}}]}}";
-      String redacted = SearchPlayground.redactResponse(json, Set.of("1"));
+      String json = "{\"hits\":{\"hits\":[{\"_id\":\"pallet:1\",\"_source\":{\"sourceTable\":\"pallet\",\"recordId\":\"1\",\"recordLabel\":\"ok\"},\"highlight\":{\"x\":[\"y\"]}},"
+         + "{\"_id\":\"pallet:2\",\"_source\":{\"sourceTable\":\"pallet\",\"recordId\":\"2\",\"recordLabel\":\"private\"},\"highlight\":{\"x\":[\"secret\"]}}]}}";
+      String redacted = SearchPlayground.redactResponse(json, "pallet", Set.of("1"));
       assertThat(redacted).contains("\"recordLabel\":\"ok\"").doesNotContain("private").doesNotContain("secret").doesNotContain("\"2\"").contains("redacted: 1 hit(s)");
-      assertThat(SearchPlayground.redactResponse("nope", Set.of())).contains("could not be parsed");
+      assertThat(SearchPlayground.redactResponse("nope", "pallet", Set.of())).contains("could not be parsed");
    }
 
 

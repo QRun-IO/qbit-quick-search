@@ -37,6 +37,8 @@ import com.kingsrook.qqq.backend.core.model.metadata.scheduleing.QSchedulerMetaD
 import com.kingsrook.qqq.backend.core.model.metadata.tables.QTableMetaData;
 import com.kingsrook.qqq.backend.core.utils.CollectionUtils;
 import com.kingsrook.qqq.backend.core.utils.StringUtils;
+import com.kingsrook.qbits.quicksearch.api.extension.CatalogSearch;
+import com.kingsrook.qbits.quicksearch.config.QuickSearchFieldRules;
 import com.kingsrook.qbits.quicksearch.model.QuickSearchIndex;
 import com.kingsrook.qbits.quicksearch.model.QuickSearchIndexRun;
 import com.kingsrook.qbits.quicksearch.publisher.IndexEventPublisher;
@@ -66,7 +68,7 @@ import org.quartz.CronExpression;
  ** (config-driven). validate() is list-based and never throws; the producer
  ** fails production when it reports errors.
  *******************************************************************************/
-public class QuickSearchQBitConfig implements QBitConfig
+public class QuickSearchQBitConfig implements QBitConfig, CatalogSearch.Settings
 {
    public static final String DEFAULT_ADMIN_PERMISSION_BASE_NAME   = "quick_search_admin";
    public static final String DEFAULT_BASEPULL_TIMESTAMP_FIELD     = "modifyDate";
@@ -162,12 +164,35 @@ public class QuickSearchQBitConfig implements QBitConfig
    @Override
    public void validate(QInstance qInstance, List<String> errors)
    {
+      validateCatalog(qInstance, errors);
+      validateTables(qInstance, errors);
+   }
+
+
+   @Override
+   public boolean isIndexable(QTableMetaData table, String field)
+   {
+      return (QuickSearchFieldRules.isIndexable(table, field));
+   }
+
+
+   @Override
+   public synchronized CatalogSearch openCatalog(String sourceQBitName, boolean alongsideHost)
+   {
+      return (new QuickSearchCatalog(this, sourceQBitName, alongsideHost));
+   }
+
+
+   /*******************************************************************************
+    ** A changing catalog starts empty and validates each projection at prepare.
+    *******************************************************************************/
+   void validateCatalog(QInstance qInstance, List<String> errors)
+   {
       validateBackend(qInstance, errors);
       validateConnection(errors);
       validateAuth(errors);
       validateTls(errors);
       validateIndexName(errors);
-      validateTables(qInstance, errors);
       validateNumbers(errors);
       validateScheduling(qInstance, errors);
    }
