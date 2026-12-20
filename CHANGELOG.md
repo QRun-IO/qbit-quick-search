@@ -2,6 +2,21 @@
 
 All notable changes to this project are documented here. The format follows Keep a Changelog; versions follow semantic versioning.
 
+## 1.2.1
+
+Resolves the authorized search catalog against the current published graph.
+Recheck access after a change to permissions or application metadata.
+
+The release runs Maven verification with the project's existing checks.
+The standalone style goal selected incompatible defaults in the prior tag
+build. No runtime code changed in this packaging correction.
+
+This publication uses a signed source tag, reproducible JARs, checksums and
+an aggregate dependency inventory under EX-0022. Separate build provenance
+and inventory attestations are unavailable. Compare downloads with the
+independent build recorded in the
+[release checklist](https://git.kof22.com/QRun-IO/qbit-quick-search/issues/98).
+
 ## Release note correction (1.1.0-RC.11)
 
 1.1.0-RC.11 (Maven Central, 2026-10-15 13:05Z) was built from release/1.1 `2e2501d` and contains #61 only. The `v1.1.0-RC.11` tag mistakenly points at `6028a66`; use `2e2501d` as RC.11's source. Cluster caches (#62) first ship in 1.1.0-RC.12.
